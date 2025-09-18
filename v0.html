@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de PDF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md text-center">
+        <h1 class="text-3xl font-bold mb-4 text-gray-800">Gerador de PDF</h1>
+        <p class="text-gray-600 mb-6">
+            Clique no botão abaixo para gerar um arquivo PDF com um título e capítulos aleatórios.
+        </p>
+        <button id="generatePdfBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-full shadow-md transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75">
+            Gerar PDF
+        </button>
+        <div id="statusMessage" class="mt-4 text-sm text-gray-500 transition-opacity opacity-0"></div>
+    </div>
+
+    <script>
+        // Use a desestruturação para obter o jsPDF da janela global
+        const { jsPDF } = window.jspdf;
+
+        // Função para gerar um título de livro aleatório
+        function generateRandomBookTitle() {
+            const titles = [
+                "A Jornada do Vento",
+                "O Silêncio das Sombras",
+                "O Despertar da Aurora",
+                "Crônicas de Um Tempo Perdido",
+                "O Segredo da Floresta",
+                "O Último Guardião",
+            ];
+            return titles[Math.floor(Math.random() * titles.length)];
+        }
+
+        // Função para gerar um título de capítulo aleatório
+        function generateRandomChapterTitle() {
+            const chapterTitles = [
+                "O Início da Missão",
+                "Encontro Inesperado",
+                "Através das Montanhas",
+                "O Mistério Revelado",
+                "O Confronto Final",
+                "O Epílogo",
+            ];
+            return chapterTitles[Math.floor(Math.random() * chapterTitles.length)];
+        }
+
+        // Função para gerar uma string aleatória de texto
+        function generateRandomText(numSentences) {
+            const sentences = [
+                "O sol se punha no horizonte, pintando o céu com tons de laranja e roxo.",
+                "O velho carvalho, com seus galhos retorcidos, contava histórias de verões passados.",
+                "A brisa suave da manhã trazia o aroma de flores silvestres.",
+                "Na floresta, o murmúrio de um riacho era a única melodia.",
+                "A pequena vila adormecia sob a luz pálida da lua.",
+                "Ele se perdeu na imensidão da biblioteca, cercado por séculos de conhecimento.",
+                "Gotas de chuva escorriam pela janela, formando pequenos rios na superfície do vidro.",
+                "O gato preto cruzou a rua, um vulto silencioso na noite.",
+                "Uma melodia esquecida ecoou de um piano antigo.",
+                "A estrela cadente cortou o céu, deixando um rastro de luz prateada.",
+                "As velhas paredes da fortaleza guardavam segredos de um passado distante.",
+                "Com um mapa em mãos, a aventura finalmente começava.",
+                "As ondas do mar quebravam suavemente na areia, cantando uma canção de ninar.",
+                "O cheiro de terra molhada anunciava a chegada da chuva.",
+                "A luz da lanterna iluminava o caminho estreito e sinuoso da caverna.",
+                "Um pássaro de penas coloridas pousou no parapeito da janela.",
+                "O tempo parecia ter parado naquele instante de pura felicidade.",
+                "A cidade se estendia abaixo, um mar de luzes cintilantes.",
+                "Ela abriu a caixa antiga, e uma fragrância de jasmim se espalhou pelo ar.",
+                "O eco da sua voz ressoou na vasta planície vazia.",
+            ];
+            let text = "";
+            for (let i = 0; i < numSentences; i++) {
+                text += sentences[Math.floor(Math.random() * sentences.length)] + " ";
+            }
+            return text.trim();
+        }
+
+        document.getElementById('generatePdfBtn').addEventListener('click', () => {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = 'Gerando PDF...';
+            statusMessage.classList.add('opacity-100');
+
+            setTimeout(() => {
+                const doc = new jsPDF();
+                const bookTitle = generateRandomBookTitle();
+                let yPosition = 20;
+
+                // Título principal do livro
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(20);
+                doc.text(bookTitle, 10, yPosition);
+                yPosition += 15;
+
+                // Loop para criar os capítulos
+                for (let i = 0; i < 5; i++) {
+                    // Adiciona nova página se necessário
+                    if (yPosition > 270) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+
+                    // Título do capítulo
+                    const chapterTitle = generateRandomChapterTitle();
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(16);
+                    doc.text(`Capítulo ${i + 1}: ${chapterTitle}`, 10, yPosition);
+                    yPosition += 10;
+                    
+                    // Texto do capítulo
+                    const randomText = generateRandomText(20); // 20 frases por capítulo (5 capítulos = 100 frases, 20x mais)
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(12);
+                    const textLines = doc.splitTextToSize(randomText, 190);
+                    doc.text(textLines, 10, yPosition);
+                    yPosition += (textLines.length * 5) + 15; // Ajusta a posição Y para o próximo bloco
+
+                }
+
+                doc.save('conteudo_aleatorio.pdf');
+                
+                statusMessage.textContent = 'PDF gerado com sucesso!';
+                setTimeout(() => {
+                    statusMessage.classList.remove('opacity-100');
+                }, 3000); // Esconde a mensagem depois de 3 segundos
+            }, 500); // Pequeno atraso para mostrar a mensagem de status
+        });
+    </script>
+</body>
+</html>
